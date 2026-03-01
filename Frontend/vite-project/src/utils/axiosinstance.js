@@ -4,7 +4,7 @@ import { BASE_URL } from './apiPath'
 const axiosInstance=axios.create({
     baseURL:BASE_URL,
     timeout:10000,
-    headres:{
+    headers:{
         "Content-Type":"application/json",
         Accept:"application/json",
     },
@@ -15,7 +15,7 @@ axiosInstance.interceptors.request.use(
     (config)=>{
         const accessToken=localStorage.getItem("token");
         if(accessToken){
-            config.headers.Authorization=`Bearer${accessToken}`;
+            config.headers.Authorization=`Bearer ${accessToken}`;
         }
         return config;
     },
@@ -35,7 +35,7 @@ axiosInstance.interceptors.response.use(
                 window.location.href='/login';
 
             }else if(error.response.status===500){
-                console.log.error("Server error, please try again later..");
+                console.error("Server error, please try again later..");
             }
         }else if(error.code==="ECONNABORTED"){
             console.error("Request timeout,please try again..");

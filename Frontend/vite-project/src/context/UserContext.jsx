@@ -1,8 +1,8 @@
-import react,{ createContext,useState} from 'react'
+import React, { createContext, useState } from 'react'
 
 export const UserContext = createContext();
 
-const UserProvider=({Children})=>{
+const UserProvider=({children})=>{
     const [user,setUser]=useState(null);
 
     const updateUser=(userData)=>{
@@ -20,7 +20,7 @@ const UserProvider=({Children})=>{
             updateUser,
             clearUser,
         }}
-        >{Children}
+        >{children}
         </UserContext.Provider>
     );
 }

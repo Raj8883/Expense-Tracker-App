@@ -1,16 +1,16 @@
-import React, { cloneElement } from 'react'
+import React from 'react'
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
 } from 'react-router-dom'
-import Login from './components/Login'
-import SignUp from './components/SignUp'
-import Home from './components/Home'
-import Income from './components/Income'
-import Expense from './components/Expense'
-import UserProvider from './context/UserContext'
+import Login from './pages/Auth/Login.jsx'
+import SignUp from './pages/Auth/Signup.jsx'
+import Home from './pages/Dashboard/Home.jsx'
+import Income from './pages/Dashboard/Income.jsx'
+import Expense from './pages/Dashboard/Expense.jsx'
+import UserProvider from './context/UserContext.jsx'
 import { Toaster } from 'react-hot-toast';
 
 const App = () => {
@@ -20,8 +20,8 @@ const App = () => {
         <Router>
           <Routes>
             <Route path="/" element={<Root />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signUp" element={<SignUp />} />
+            <Route path="/Login" element={<Login />} />
+            <Route path="/Signup" element={<SignUp />} />
             <Route path="/dashboard" element={<Home />} />
             <Route path="/income" element={<Income />} />
             <Route path="/expense" element={<Expense />} />
@@ -44,11 +44,12 @@ const App = () => {
 export default App
 
 const Root = () => {
-  const isAuthencated = localStorage.getItem('token');
+  const isAuthenticated = localStorage.getItem("token");
 
-  return isAuthencated ? (
-    <Navigate to="/dashboard" />
+  return isAuthenticated ? (
+    <Navigate to="/dashboard" replace />
   ) : (
-    <Navigate to="/login" />
+    <Navigate to="/Login" replace />
   );
-}
+};
+

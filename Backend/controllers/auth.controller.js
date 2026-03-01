@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken'
-import { User } from '../models/User.model'
+import { User } from '../models/User.model.js'
 
 const generateToken = (id) => {
-    return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 };
 
 // register user 
@@ -14,7 +14,7 @@ export const registerUser = async (req, res) => {
     }
 
     try {
-        const existingUser = await useReducer.findOne({ email });
+        const existingUser = await User.findOne({ email });
         if (existingUser) { return res.status(400).json({ message: "Email already in use" }); }
 
         const user = await User.create({
@@ -66,8 +66,8 @@ export const getUserInfo = async (req, res) => {
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
-
+        res.status(200).json(user);
     } catch (error) {
-        res.status(500).json({ message: "Fault to fetch user details..", error: error.message })
+        res.status(500).json({ message: "Failed to fetch user details", error: error.message })
     }
 };

@@ -1,7 +1,7 @@
 import {
     LuLayoutDashboard,
     LuHandCoins,
-    LuWalleMinimal,
+    LuWalletMinimal,
     LuLogOut,
 } from "react-icons/lu";
 
@@ -15,7 +15,7 @@ export const SIDE_MENU_DATA = [
     {
         id:"02",
         label:"Income",
-        icon:LuWalleMinimal,
+        icon:LuWalletMinimal,
         path:"/income",
     },
     {

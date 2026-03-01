@@ -1,25 +1,32 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useContext } from 'react'
 import DashboardLayout from '../../components/layouts/DashboardLayout'
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../../utils/axiosinstance'
 import { API_PATHS } from '../../utils/apiPath';
 import InfoCard from '../../components/Cards/InfoCard';
 import { LuHandCoins,LuWalletMinimal } from 'react-icons/lu';
-import {IoMdCard } from 'react-icons/io'
-import {addThousandsSeparator} from '../../utils/helper'
-import RecentTransactions from '../../components/dashboard/Recenttransactions';
+import { IoMdCard } from 'react-icons/io'
+import { addThousandsSeparator } from '../../utils/helper'
+import RecentTransactions from '../../components/Dashboard/RecentTransactions';
 import FinanceOverview from '../../components/Dashboard/FinanceOverview'
+import FinancialInsights from '../../components/Dashboard/FinancialInsights'
 import ExpenseTransactions from '../../components/Dashboard/ExpenseTransactions';
 import Last30DaysExpesnes from '../../components/Dashboard/Last30DaysExpesnes'
 import RecentIncomeWithChart from '../../components/Dashboard/RecentIncomeWithChart';
 import RecentIncome from '../../components/Dashboard/RecentIncome'
+import Modal from '../../components/Modal'
+import { useUserAuth } from '../../hooks/useUserAuth';
+import { UserContext } from '../../context/UserContext';
+import WelcomeGreeting from '../../components/Dashboard/WelcomeGreeting';
 
 const Home = () => {
   useUserAuth();
   const navigate=useNavigate();
+  const { user } = useContext(UserContext);
 
   const [dashboardData,setDashboardData]=useState(null);
   const [loading,setLoading]=useState(false);
+  const [openInsightsModal, setOpenInsightsModal] = useState(false);
 
   const fetchdashboardData = async ()=>{
     if(loading) return;
@@ -43,10 +50,14 @@ const Home = () => {
     fetchdashboardData();
     return ()=>{};
   },[]);
+  
   return (
     <DashboardLayout activeMenu="Dashboard">
     <div className='my-5 mx-auto'>
-      <div className='gird gird-cols-1 md:grid-cols-3 gap-6'>
+      {/* Welcome Greeting */}
+      <WelcomeGreeting user={user} />
+
+      <div className='grid grid-cols-1 md:grid-cols-3 gap-6 mt-6'>
         <InfoCard
         icon={<IoMdCard/>}
         label="Total Balance"
@@ -69,38 +80,54 @@ const Home = () => {
         />
 
       </div>
-      <div className='gird grid-cols-1 md:grid-cols-2 gap-6 mt-6'>
+      <div className='grid grid-cols-1 md:grid-cols-2 gap-6 mt-6'>
         <RecentTransactions
         transactions={dashboardData?.recentTransactions}
-        onseeMore={()=>navigate("/expense")}
+        onSeeMore={()=>navigate("/expense")}
         />
 
         <FinanceOverview 
         totalBalance ={dashboardData?.totalBalance||0}
         totalIncome ={dashboardData?.totalIncome||0}
-        totalExpense ={dashboardData?.totalExpensee||0}
+        totalExpense ={dashboardData?.totalExpense||0}
+        onViewInsights={() => setOpenInsightsModal(true)}
         />
 
         <ExpenseTransactions 
-        transactions={dashboardData?.last30DaysExpesne?.transactions || []}
-        onseeMore={()=>navigate("/expense")}
+        transactions={dashboardData?.last30DaysExpense?.transactions || []}
+        onSeeMore={()=>navigate("/expense")}
         />
 
         <Last30DaysExpesnes
-        data={dashboardData?.last30DaysExpesnes?.transactions || []}
+        data={dashboardData?.last30DaysExpense?.transactions || []}
         />
 
-        < RecentIncomeWithChart
+        <RecentIncomeWithChart
         data={dashboardData?.last60DaysIncome?.transactions?.slice(0,4)|| []}
         totalIncome={dashboardData?.totalIncome|| 0}
         />
 
-        < RecentIncome 
+        <RecentIncome 
         transactions={dashboardData?.last60DaysIncome?.transactions|| []}
-        onseeMore={()=>navigate("/income")}
+        onSeeMore={()=>navigate("/income")}
         />
 
       </div>
+
+      {/* Financial Insights Modal */}
+      <Modal
+        isopen={openInsightsModal}
+        onClose={() => setOpenInsightsModal(false)}
+        title="Financial Insights"
+      >
+        <div className='max-h-[70vh] overflow-y-auto pr-2'>
+          <FinancialInsights
+            totalIncome={dashboardData?.totalIncome || 0}
+            totalExpense={dashboardData?.totalExpense || 0}
+            totalBalance={dashboardData?.totalBalance || 0}
+          />
+        </div>
+      </Modal>
     </div>
     </DashboardLayout> 
   );

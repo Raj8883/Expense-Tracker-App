@@ -33,7 +33,7 @@ return (
             <YAxis  tick={{fontSize: 12,fill:"#555"}} stroke='none'/>
             <Tooltip  content={<CustomTooltip/>}/>
 
-            <Area type="monotone" dataKey="amount" stroke='#875cf5' fill='url(#incomeGradient)' strokeWidth={30} dot={{r:3,fill:"#ab8df8"}}/>
+            <Area type="monotone" dataKey="amount" stroke='#875cf5' fill='url(#incomeGradient)' strokeWidth={2} dot={{r:3,fill:"#ab8df8"}}/>
             </AreaChart>
         </ResponsiveContainer>
     </div>

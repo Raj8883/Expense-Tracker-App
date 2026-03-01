@@ -1,6 +1,8 @@
+import moment from 'moment';
+
 export const validateEmail =(email)=>{
     const  regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex;
+    return regex.test(email);
 }
 
 export const getInitials = (name)=>{
@@ -20,7 +22,7 @@ export const getInitials = (name)=>{
 export const addThousandsSeparator=(num)=>{
     if(num == null ||  isNaN(num)) return"";
 
-    const [integerPart,fractionalPart]=num.toString().spilt(".");
+    const [integerPart,fractionalPart]=num.toString().split(".");
     const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g,",");
 
     return fractionalPart?`${formattedInteger}.${fractionalPart}`:formattedInteger;
@@ -44,7 +46,7 @@ export const prepareIncomeBarChartData = (data=[])=>{
     return chartData;
 }
 
-export const prepareExpenseLineChartCharData = ()=>{
+export const prepareExpenseLineChartCharData = (data=[])=>{
     const sortedData = [...data].sort((a,b)=>new Date(a.date)-new Date(b.date));
     const chartData = sortedData.map((item)=>({
         month:moment(item?.date).format('DD MM'),

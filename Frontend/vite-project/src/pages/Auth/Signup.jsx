@@ -1,128 +1,161 @@
-import React, { useContext, useState } from 'react'
-import AuthLayout from '../../components/AuthLayout/AuthLayout'
-import { Link, useNavigate } from 'react-router-dom'
-import Input from '../../components/Input/Input'
-import { validateEmail } from '../../utils/helper'
-import { UserContext } from '../../context/userContext.js'
-import uploadImage from '../../utils/uploadImage.js'
+import React, { useContext, useState } from "react";
+import AuthLayout from "../../components/layouts/AuthLayout.jsx";
+import { Link, useNavigate } from "react-router-dom";
+import Input from "../../components/Input/Input";
+import { validateEmail } from "../../utils/helper";
+import { UserContext } from "../../context/UserContext.jsx";
+import uploadImage from "../../utils/uploadImage.js";
+import ProfilePhotoSelector from "../../components/Input/ProfilePhotoSelector.jsx";
+import axiosInstance from "../../utils/axiosinstance.js";
+import { API_PATHS } from "../../utils/apiPath.js";
 
 const Signup = () => {
   const [profilePic, setProfilePic] = useState(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setsetPassword] = useState("");
-
+  const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
 
-  const {updateUser}=useContext(UserContext);
+  const { updateUser } = useContext(UserContext);
   const navigate = useNavigate();
 
   const handleSignUp = async (e) => {
     e.preventDefault();
 
-    let profileImageUrl = "";
-
     if (!fullName) {
-      setError('please enter your name')
+      setError("Please enter your name");
       return;
     }
 
-    if (!email) {
-      setError('please enter valid  your email')
+    if (!email || !validateEmail(email)) {
+      setError("Please enter a valid email");
       return;
     }
 
     if (!password) {
-      setError('please enter valid your password ')
+      setError("Please enter a password");
       return;
     }
 
-    setError('');
+    setError("");
 
-    // Signup Api call
+    let profileImageUrl = "";
 
     try {
-
-      if(profilePic){
-        const ImgUploadRes=await uploadImage(profilePic);
-        profileImageUrl=ImgUploadRes.imageUrl||"";
+      if (profilePic) {
+        const ImgUploadRes = await uploadImage(profilePic);
+        profileImageUrl = ImgUploadRes.imageUrl || "";
       }
+
       const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
         fullName,
         email,
         password,
         profileImageUrl,
       });
+
       const { token, user } = response.data;
 
       if (token) {
         localStorage.setItem("token", token);
         updateUser(user);
-        navigate("/dashnoard");
+        navigate("/dashboard");
       }
     } catch (error) {
       if (error.response && error.response.data.message) {
         setError(error.response.data.message);
       } else {
-        setError("Something went wrong.Please try again");
+        setError("Something went wrong. Please try again");
       }
     }
+  };
 
-
-  }
   return (
     <AuthLayout>
-      <div className='lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex fledx-col justify-center'>
-        <h3 className='text-xl font-semibold text-black'>Create an Account</h3>
-        <p className='text-xs text-slate-700 mt-[5px] mb-6'>Join us today by entering your details ..</p>
-        <form onSubmit={handleSignUp}>
+      <div className="w-full bg-white shadow-2xl rounded-2xl p-8 md:p-10 border border-gray-100">
+        {/* Heading */}
+        <div className='mb-8'>
+          <h3 className="text-3xl font-bold text-gray-800">
+            Create an Account
+          </h3>
+          <p className="text-sm text-gray-600 mt-2">
+            Join us today by entering your details.
+          </p>
+        </div>
 
-          <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
-
-          <div className='grid grid-col-1 md:grid-cols-2 gap-4'>
-            <Input
-              value={fullName}
-              onChange={({ target }) => setFullName(target.value)}
-              label='Full Nmae'
-              placeholder="enter your name "
-              type='text' />
-
-            <Input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              label="Email Address"
-              type="email"
-              placeholder="Enter your email"
-              required
-            />
-
-            <div className='col-span-2'>
-
-              <Input
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                label="Password"
-                type="password"
-                placeholder="Enter your password"
-                required
-              />
-            </div>
-
+        {/* Form */}
+        <form onSubmit={handleSignUp} className="space-y-5">
+          {/* Profile Photo Selector */}
+          <div className="flex justify-center mb-2">
+            <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
           </div>
-          <button type='submit' className='btn-primary'>Sign Up </button>
 
-          <p className='text-[13px] text-slate-800 mt-3'>
-            Already have an account ? {" "}
-            <Link className='font-medium text-purple-400 underline' to='/Login'>
-              Login
+          {/* Input fields */}
+          <Input
+            value={fullName}
+            onChange={({ target }) => setFullName(target.value)}
+            label="Full Name"
+            placeholder="Enter your name"
+            type="text"
+          />
+
+          <Input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            label="Email Address"
+            type="email"
+            placeholder="Enter your email"
+            required
+          />
+
+          <Input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            label="Password"
+            type="password"
+            placeholder="Create a strong password"
+            required
+          />
+
+          {/* Error */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
+          {/* Button */}
+          <button
+            type="submit"
+            className="w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-purple-500/30 transition-all duration-300 transform hover:scale-[1.02] mt-6"
+          >
+            Create Account
+          </button>
+
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-4 bg-white text-gray-500">Already a member?</span>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <p className="text-sm text-gray-700 text-center">
+            Already have an account?{" "}
+            <Link
+              className="font-semibold text-purple-600 hover:text-purple-700 hover:underline transition-colors"
+              to="/Login"
+            >
+              Sign In
             </Link>
           </p>
         </form>
-
       </div>
-
     </AuthLayout>
-  )
-}
+  );
+};
 
-export default Signup
+export default Signup;

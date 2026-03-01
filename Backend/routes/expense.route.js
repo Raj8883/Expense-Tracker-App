@@ -1,8 +1,9 @@
 import express from 'express'
-import { protect } from '../Middlewares/auth.middleware.js'
+import protect  from '../middlewares/auth.middleware.js'
 import {
     addExpense,
     getAllExpense,
+    updateExpense,
     deleteExpense,
     downloadExpenseExcel
 } from '../controllers/expense.controller.js'
@@ -10,8 +11,9 @@ import {
 const router = express.Router();
 
 router.post("/add", protect, addExpense);
-router.post("/get", protect, getAllExpense);
-router.post("/downloadexcel", protect, downloadExpenseExcel);
-router.post("/:id", protect, deleteExpense);
+router.get("/get", protect, getAllExpense);
+router.put("/:id", protect, updateExpense);
+router.get("/downloadexcel", protect, downloadExpenseExcel);
+router.delete("/:id", protect, deleteExpense);
 
 export default router;

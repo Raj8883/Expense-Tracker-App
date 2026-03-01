@@ -1,18 +1,21 @@
 import { useNavigate } from "react-router-dom";
-import { UserContext } from "../context/UserContext"
-import { useEffect,useContext } from "react";
-import axiosInstance from '../utils/axiosinstance'
-import { API_PATHS } from "../utils/apiPath";
+import { UserContext } from "../context/UserContext.jsx"
+import { useEffect, useContext } from "react";
+import axiosInstance from '../utils/axiosinstance.js'
+import { API_PATHS } from "../utils/apiPath.js";
 
 export const useUserAuth = () => {
-    const {user,updateUser,clearUser} = useContext(UserContext);
+    const {user, updateUser, clearUser} = useContext(UserContext);
     const navigate = useNavigate();
 
     useEffect(()=>{
         if(user) return;
-        let fetchUserInfo=async()=>{
+        
+        let isMounted = true;
+        
+        const fetchUserInfo = async () => {
             try {
-                const response = await axiosInstance.get( API_PATHS.AUTH.GET_USER_INFO);
+                const response = await axiosInstance.get(API_PATHS.AUTH.GET_USER_INFO);
                 if(isMounted && response.data){
                     updateUser(response.data);
                 }
@@ -30,7 +33,7 @@ export const useUserAuth = () => {
         return()=>{
             isMounted=false;
         }
-    },[updateUser,clearUser,navigate]);
+    },[user, updateUser, clearUser, navigate]);
 };
 
 

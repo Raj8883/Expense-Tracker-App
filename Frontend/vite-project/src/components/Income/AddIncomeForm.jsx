@@ -1,14 +1,27 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Input from '../Input/Input'
+import EmojiPickerPopup from '../EmojiPickerPopup'
 
-const AddIncomeForm = ({ onAddIncome }) => {
+const AddIncomeForm = ({ onAddIncome, initialData, isEditing = false }) => {
 
     const [income, setIncome] = useState({
         source: "",
         amount: "",
         date: "",
-        icon: "",
+        icon: "💰",
     });
+
+    useEffect(() => {
+        if (initialData && isEditing) {
+            setIncome({
+                source: initialData.source || "",
+                amount: initialData.amount || "",
+                date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : "",
+                icon: initialData.icon || "💰",
+            });
+        }
+    }, [initialData, isEditing]);
+
     const handleChange = (key, value) => setIncome({ ...income, [key]: value });
 
     return (
@@ -48,7 +61,7 @@ const AddIncomeForm = ({ onAddIncome }) => {
                     className='add-btn add-btn-fill'
                     onClick={() => onAddIncome(income)}
                 >
-                    ADD Income
+                    {isEditing ? "Update Income" : "ADD Income"}
                 </button>
             </div>
 
